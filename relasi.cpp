@@ -2,13 +2,10 @@
 #include <iostream>
 using namespace std;
 
-// Membuat list relasi kosong: first diisi NULL.
 void createListRelasi(ListRelasi &L) {
     L.first = NULL;
 }
 
-// Mengalokasikan elemen relasi baru. parent dan child diisi alamat
-// elemen tim/turnamen yang sudah ada, bukan salinan datanya.
 adrRelasi alokasiRelasi(InfoRelasi info, adrTim parent, adrTurnamen child) {
     adrRelasi P = new elmRelasi;
     P->info = info;
@@ -18,7 +15,6 @@ adrRelasi alokasiRelasi(InfoRelasi info, adrTim parent, adrTurnamen child) {
     return P;
 }
 
-// Menambahkan P di akhir list relasi.
 void insertLastRelasi(ListRelasi &L, adrRelasi P) {
     if (L.first == NULL) {
         L.first = P;
@@ -32,8 +28,6 @@ void insertLastRelasi(ListRelasi &L, adrRelasi P) {
     P->next = NULL;
 }
 
-// Menelusuri list relasi. Relasi dianggap cocok kalau id tim pada parent
-// dan id turnamen pada child sama dengan yang dicari.
 adrRelasi findRelasi(ListRelasi L, string idTim, string idTurnamen) {
     adrRelasi P = L.first;
     while (P != NULL) {
@@ -46,8 +40,6 @@ adrRelasi findRelasi(ListRelasi L, string idTim, string idTurnamen) {
     return NULL;
 }
 
-// Menghitung berapa banyak relasi yang child-nya turnamen tersebut.
-// Dipakai untuk mengecek kuota tim di turnamen.
 int hitungTimDiTurnamen(ListRelasi L, string idTurnamen) {
     int jumlah = 0;
     adrRelasi P = L.first;
@@ -60,10 +52,6 @@ int hitungTimDiTurnamen(ListRelasi L, string idTurnamen) {
     return jumlah;
 }
 
-// Mendaftarkan tim ke turnamen. Validasi dilakukan berurutan:
-// 1. tim harus ada, 2. turnamen harus ada, 3. pemain tim minimal 5,
-// 4. belum pernah terdaftar, 5. kuota turnamen belum penuh.
-// Kalau semua lolos, relasi baru disambungkan ke akhir list relasi.
 bool insertRelasi(ListRelasi &L, ListTim listTim, ListTurnamen listTurnamen,
                   string idTim, string idTurnamen, InfoRelasi info) {
     adrTim pTim = findTim(listTim, idTim);
@@ -105,8 +93,6 @@ bool insertRelasi(ListRelasi &L, ListTim listTim, ListTurnamen listTurnamen,
     return true;
 }
 
-// Menelusuri list relasi untuk menemukan pasangan tim-turnamen. Relasi
-// dilepas dengan menyesuaikan next elemen sebelumnya, lalu di-delete.
 bool deleteRelasi(ListRelasi &L, string idTim, string idTurnamen) {
     adrRelasi P = L.first;
     adrRelasi prev = NULL;
@@ -133,8 +119,6 @@ bool deleteRelasi(ListRelasi &L, string idTim, string idTurnamen) {
     return true;
 }
 
-// Menelusuri relasi sekali jalan. Setiap relasi yang parent-nya sama
-// dengan elemen tim dilepas dan dihapus, lalu lanjut ke relasi berikutnya.
 int hapusSemuaRelasiTim(ListRelasi &L, adrTim parent) {
     int jumlah = 0;
     adrRelasi P = L.first;
@@ -160,8 +144,6 @@ int hapusSemuaRelasiTim(ListRelasi &L, adrTim parent) {
     return jumlah;
 }
 
-// Menelusuri relasi sekali jalan. Setiap relasi yang child-nya sama
-// dengan elemen turnamen dilepas dan dihapus, lalu lanjut ke relasi berikutnya.
 int hapusSemuaRelasiTurnamen(ListRelasi &L, adrTurnamen child) {
     int jumlah = 0;
     adrRelasi P = L.first;
@@ -187,8 +169,6 @@ int hapusSemuaRelasiTurnamen(ListRelasi &L, adrTurnamen child) {
     return jumlah;
 }
 
-// Mencari tim dulu. Kalau ada, hapus semua relasi yang menunjuk ke tim
-// tersebut, baru lepaskan dan delete elemen tim dari List Tim.
 int hapusTimBesertaRelasi(ListTim &listTim, ListRelasi &listRelasi, string idTim) {
     adrTim pTim = findTim(listTim, idTim);
     if (pTim == NULL) {
@@ -200,8 +180,6 @@ int hapusTimBesertaRelasi(ListTim &listTim, ListRelasi &listRelasi, string idTim
     return jumlah;
 }
 
-// Mencari turnamen dulu. Kalau ada, hapus semua relasi yang menunjuk ke
-// turnamen tersebut, baru lepaskan dan delete elemen turnamen dari list.
 int hapusTurnamenBesertaRelasi(ListTurnamen &listTurnamen, ListRelasi &listRelasi,
                                string idTurnamen) {
     adrTurnamen pTurnamen = findTurnamen(listTurnamen, idTurnamen);
@@ -214,8 +192,6 @@ int hapusTurnamenBesertaRelasi(ListTurnamen &listTurnamen, ListRelasi &listRelas
     return jumlah;
 }
 
-// Mencari tim, lalu menelusuri relasi. Setiap relasi yang parent-nya tim
-// tersebut ditampilkan bersama data turnamen dan info relasinya.
 void showTurnamenDariTim(ListRelasi L, ListTim listTim, string idTim) {
     adrTim pTim = findTim(listTim, idTim);
     if (pTim == NULL) {
@@ -247,8 +223,6 @@ void showTurnamenDariTim(ListRelasi L, ListTim listTim, string idTim) {
     }
 }
 
-// Mencari turnamen, lalu menelusuri relasi. Setiap relasi yang child-nya
-// turnamen tersebut ditampilkan bersama data tim dan info relasinya.
 void showTimDariTurnamen(ListRelasi L, ListTurnamen listTurnamen, string idTurnamen) {
     adrTurnamen pTurnamen = findTurnamen(listTurnamen, idTurnamen);
     if (pTurnamen == NULL) {
@@ -280,8 +254,6 @@ void showTimDariTurnamen(ListRelasi L, ListTurnamen listTurnamen, string idTurna
     }
 }
 
-// Mencari tim dulu. Kalau ada, hitung relasi yang parent-nya tim itu.
-// Kalau tim tidak ditemukan, kembalikan -1 sebagai penanda.
 int hitungTurnamenDariTim(ListRelasi L, ListTim listTim, string idTim) {
     adrTim pTim = findTim(listTim, idTim);
     if (pTim == NULL) {
@@ -299,8 +271,6 @@ int hitungTurnamenDariTim(ListRelasi L, ListTim listTim, string idTim) {
     return jumlah;
 }
 
-// Menelusuri setiap turnamen, lalu memeriksa apakah ada relasi yang
-// child-nya turnamen itu. Turnamen tanpa relasi dihitung dan ditampilkan.
 void showTurnamenTanpaTim(ListRelasi L, ListTurnamen listTurnamen) {
     int jumlah = 0;
     cout << "== TURNAMEN TANPA TIM ==" << endl;
@@ -331,9 +301,6 @@ void showTurnamenTanpaTim(ListRelasi L, ListTurnamen listTurnamen) {
     cout << "Jumlah turnamen tanpa tim: " << jumlah << endl;
 }
 
-// Menelusuri List Tim dari awal. Untuk setiap tim, telusuri list relasi
-// dan tampilkan semua turnamen yang parent-nya tim tersebut. Kalau tidak
-// ada relasi, beri keterangan bahwa tim belum terdaftar.
 void showSemuaTimDanTurnamen(ListRelasi L, ListTim listTim) {
     if (listTim.first == NULL) {
         cout << "List tim masih kosong." << endl;
@@ -366,9 +333,6 @@ void showSemuaTimDanTurnamen(ListRelasi L, ListTim listTim) {
     }
 }
 
-// Menelusuri List Turnamen dari awal. Untuk setiap turnamen, telusuri list
-// relasi dan tampilkan semua tim yang child-nya turnamen tersebut. Kalau
-// tidak ada relasi, beri keterangan bahwa turnamen belum punya peserta.
 void showSemuaTurnamenDanTim(ListRelasi L, ListTurnamen listTurnamen) {
     if (listTurnamen.first == NULL) {
         cout << "List turnamen masih kosong." << endl;
@@ -402,8 +366,6 @@ void showSemuaTurnamenDanTim(ListRelasi L, ListTurnamen listTurnamen) {
     }
 }
 
-// Menelusuri List Tim. Untuk setiap tim, cek apakah ada relasi yang
-// parent-nya tim itu. Tim yang tidak punya relasi dihitung dan ditampilkan.
 void showTimTanpaTurnamen(ListRelasi L, ListTim listTim) {
     int jumlah = 0;
     cout << "== TIM TANPA TURNAMEN ==" << endl;
@@ -434,18 +396,14 @@ void showTimTanpaTurnamen(ListRelasi L, ListTim listTim) {
     cout << "Jumlah tim tanpa turnamen: " << jumlah << endl;
 }
 
-// Mengganti turnamen pada satu relasi. Validasi dicek berurutan, lalu
-// pointer child diubah ke alamat turnamen baru tanpa membuat relasi baru.
 bool editRelasiGantiTurnamen(ListRelasi &L, ListTim listTim, ListTurnamen listTurnamen,
                              string idTim, string idTurnamenLama, string idTurnamenBaru) {
-    // a. Tim harus ada.
     adrTim pTim = findTim(listTim, idTim);
     if (pTim == NULL) {
         cout << "Gagal: tim dengan ID " << idTim << " tidak ditemukan." << endl;
         return false;
     }
 
-    // b. Turnamen lama harus ada.
     adrTurnamen pLama = findTurnamen(listTurnamen, idTurnamenLama);
     if (pLama == NULL) {
         cout << "Gagal: turnamen lama dengan ID " << idTurnamenLama
@@ -453,7 +411,6 @@ bool editRelasiGantiTurnamen(ListRelasi &L, ListTim listTim, ListTurnamen listTu
         return false;
     }
 
-    // c. Relasi tim dengan turnamen lama harus ada.
     adrRelasi pRelasi = findRelasi(L, idTim, idTurnamenLama);
     if (pRelasi == NULL) {
         cout << "Gagal: relasi tim " << idTim << " dengan turnamen lama "
@@ -461,7 +418,6 @@ bool editRelasiGantiTurnamen(ListRelasi &L, ListTim listTim, ListTurnamen listTu
         return false;
     }
 
-    // d. Turnamen baru harus ada.
     adrTurnamen pBaru = findTurnamen(listTurnamen, idTurnamenBaru);
     if (pBaru == NULL) {
         cout << "Gagal: turnamen baru dengan ID " << idTurnamenBaru
@@ -469,13 +425,11 @@ bool editRelasiGantiTurnamen(ListRelasi &L, ListTim listTim, ListTurnamen listTu
         return false;
     }
 
-    // e. Turnamen baru tidak boleh sama dengan turnamen lama.
     if (idTurnamenBaru == idTurnamenLama) {
         cout << "Gagal: turnamen baru sama dengan turnamen lama." << endl;
         return false;
     }
 
-    // f. Tim belum boleh terdaftar di turnamen baru.
     if (findRelasi(L, idTim, idTurnamenBaru) != NULL) {
         cout << "Gagal: tim " << pTim->info.namaTim
              << " sudah terdaftar di turnamen " << pBaru->info.namaTurnamen
@@ -483,7 +437,6 @@ bool editRelasiGantiTurnamen(ListRelasi &L, ListTim listTim, ListTurnamen listTu
         return false;
     }
 
-    // g. Kuota turnamen baru belum penuh.
     int terisi = hitungTimDiTurnamen(L, idTurnamenBaru);
     if (terisi >= pBaru->info.kuotaTim) {
         cout << "Gagal: kuota turnamen " << pBaru->info.namaTurnamen
@@ -492,7 +445,6 @@ bool editRelasiGantiTurnamen(ListRelasi &L, ListTim listTim, ListTurnamen listTu
         return false;
     }
 
-    // Semua lolos: cukup ganti pointer child pada relasi yang sama.
     pRelasi->child = pBaru;
     cout << "Berhasil: tim " << pTim->info.namaTim << " (" << pTim->info.idTim
          << ") dipindahkan dari turnamen " << pLama->info.namaTurnamen
@@ -502,11 +454,8 @@ bool editRelasiGantiTurnamen(ListRelasi &L, ListTim listTim, ListTurnamen listTu
     return true;
 }
 
-// Mengganti tim pada satu relasi. Validasi dicek berurutan, lalu pointer
-// parent diubah ke alamat tim baru tanpa membuat relasi baru.
 bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurnamen,
                         string idTurnamen, string idTimLama, string idTimBaru) {
-    // a. Turnamen harus ada.
     adrTurnamen pTurnamen = findTurnamen(listTurnamen, idTurnamen);
     if (pTurnamen == NULL) {
         cout << "Gagal: turnamen dengan ID " << idTurnamen
@@ -514,7 +463,6 @@ bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurname
         return false;
     }
 
-    // b. Tim lama harus ada.
     adrTim pLama = findTim(listTim, idTimLama);
     if (pLama == NULL) {
         cout << "Gagal: tim lama dengan ID " << idTimLama
@@ -522,7 +470,6 @@ bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurname
         return false;
     }
 
-    // c. Relasi tim lama dengan turnamen itu harus ada.
     adrRelasi pRelasi = findRelasi(L, idTimLama, idTurnamen);
     if (pRelasi == NULL) {
         cout << "Gagal: relasi tim lama " << idTimLama << " dengan turnamen "
@@ -530,7 +477,6 @@ bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurname
         return false;
     }
 
-    // d. Tim baru harus ada.
     adrTim pBaru = findTim(listTim, idTimBaru);
     if (pBaru == NULL) {
         cout << "Gagal: tim baru dengan ID " << idTimBaru
@@ -538,13 +484,11 @@ bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurname
         return false;
     }
 
-    // e. Tim baru tidak boleh sama dengan tim lama.
     if (idTimBaru == idTimLama) {
         cout << "Gagal: tim baru sama dengan tim lama." << endl;
         return false;
     }
 
-    // f. Tim baru minimal punya 5 pemain.
     if (pBaru->info.jumlahPemain < 5) {
         cout << "Gagal: tim baru " << pBaru->info.namaTim
              << " hanya punya " << pBaru->info.jumlahPemain
@@ -552,7 +496,6 @@ bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurname
         return false;
     }
 
-    // g. Tim baru belum terdaftar di turnamen itu.
     if (findRelasi(L, idTimBaru, idTurnamen) != NULL) {
         cout << "Gagal: tim " << pBaru->info.namaTim
              << " sudah terdaftar di turnamen " << pTurnamen->info.namaTurnamen
@@ -560,7 +503,6 @@ bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurname
         return false;
     }
 
-    // Semua lolos: cukup ganti pointer parent pada relasi yang sama.
     pRelasi->parent = pBaru;
     cout << "Berhasil: peserta turnamen " << pTurnamen->info.namaTurnamen
          << " (" << pTurnamen->info.idTurnamen << ") diganti dari tim "

@@ -5,9 +5,6 @@
 #include "relasi.h"
 using namespace std;
 
-// Membaca input angka dari pengguna. Kalau bukan angka, minta ulang
-// supaya menu tidak error saat salah ketik. Kalau input habis (EOF),
-// kembalikan 0 agar program bisa berhenti dengan aman.
 int inputAngka(string label) {
     int nilai;
     cout << label;
@@ -23,7 +20,6 @@ int inputAngka(string label) {
     return nilai;
 }
 
-// Membaca satu baris teks (boleh mengandung spasi).
 string inputTeks(string label) {
     string teks;
     cout << label;
@@ -31,8 +27,6 @@ string inputTeks(string label) {
     return teks;
 }
 
-// Membaca ID yang wajib diisi. Kalau kosong, tampilkan pesan dan minta
-// ulang. Kalau input habis (EOF), kembalikan false agar menu berhenti aman.
 bool inputId(string label, string &id) {
     id = inputTeks(label);
     while (id.empty() && !cin.eof()) {
@@ -47,8 +41,6 @@ bool inputId(string label, string &id) {
     return true;
 }
 
-// Mengisi beberapa tim, turnamen, dan relasi awal supaya program
-// langsung bisa dites tanpa input manual.
 void isiDataDummy(ListTim &listTim, ListTurnamen &listTurnamen, ListRelasi &listRelasi) {
     Tim t;
     t.idTim = "T01";
@@ -112,7 +104,6 @@ void isiDataDummy(ListTim &listTim, ListTurnamen &listTurnamen, ListRelasi &list
     insertRelasi(listRelasi, listTim, listTurnamen, "T02", "TR01", info);
 }
 
-// Menampilkan menu utama.
 void tampilMenu() {
     cout << endl;
     cout << "=========================================" << endl;
@@ -157,7 +148,6 @@ int main() {
         pilihan = inputAngka("Pilihan: ");
 
         if (pilihan == 1) {
-            // Tambah tim baru di akhir list.
             Tim t;
             string idTim;
             if (inputId("ID Tim: ", idTim)) {
@@ -168,8 +158,6 @@ int main() {
                     t.namaTim = inputTeks("Nama Tim: ");
                     t.region = inputTeks("Region: ");
 
-                    // Jumlah pemain harus minimal 1. Kalau input habis (EOF),
-                    // loop berhenti supaya program tidak berputar tanpa henti.
                     t.jumlahPemain = inputAngka("Jumlah Pemain: ");
                     while (t.jumlahPemain < 1 && !cin.eof()) {
                         cout << "Jumlah pemain minimal 1." << endl;
@@ -185,7 +173,6 @@ int main() {
                 }
             }
         } else if (pilihan == 2) {
-            // Cari tim berdasarkan id, lalu tampilkan datanya.
             string idTim;
             if (inputId("ID Tim yang dicari: ", idTim)) {
                 adrTim p = findTim(listTim, idTim);
@@ -201,7 +188,6 @@ int main() {
         } else if (pilihan == 3) {
             showTim(listTim);
         } else if (pilihan == 4) {
-            // Daftarkan tim ke turnamen (insert relasi).
             string idTim;
             string idTurnamen;
             if (inputId("ID Tim: ", idTim) && inputId("ID Turnamen: ", idTurnamen)) {
@@ -218,7 +204,6 @@ int main() {
                 }
             }
         } else if (pilihan == 5) {
-            // Tambah turnamen baru di akhir list.
             Turnamen tr;
             string idTurnamen;
             if (inputId("ID Turnamen: ", idTurnamen)) {
@@ -229,21 +214,18 @@ int main() {
                     tr.namaTurnamen = inputTeks("Nama Turnamen: ");
                     tr.format = inputTeks("Format: ");
 
-                    // Prize pool berupa teks bebas. Ulangi kalau kosong.
                     tr.prizePool = inputTeks("Prize Pool (contoh: 2 Miliar): ");
                     while (tr.prizePool.empty() && !cin.eof()) {
                         cout << "Prize pool tidak boleh kosong." << endl;
                         tr.prizePool = inputTeks("Prize Pool (contoh: 2 Miliar): ");
                     }
 
-                    // Mata uang juga teks bebas dan tidak boleh kosong.
                     tr.mataUang = inputTeks("Mata Uang (contoh: Rupiah): ");
                     while (tr.mataUang.empty() && !cin.eof()) {
                         cout << "Mata uang tidak boleh kosong." << endl;
                         tr.mataUang = inputTeks("Mata Uang (contoh: Rupiah): ");
                     }
 
-                    // Kuota tim minimal 1 supaya turnamen bisa menerima tim.
                     tr.kuotaTim = inputAngka("Kuota Tim: ");
                     while (tr.kuotaTim < 1 && !cin.eof()) {
                         cout << "Kuota tim minimal 1." << endl;
@@ -260,7 +242,6 @@ int main() {
                 }
             }
         } else if (pilihan == 6) {
-            // Cari turnamen berdasarkan id, lalu tampilkan datanya.
             string idTurnamen;
             if (inputId("ID Turnamen yang dicari: ", idTurnamen)) {
                 adrTurnamen p = findTurnamen(listTurnamen, idTurnamen);
@@ -278,7 +259,6 @@ int main() {
         } else if (pilihan == 7) {
             showTurnamen(listTurnamen);
         } else if (pilihan == 8) {
-            // Cek apakah tim dan turnamen tertentu sudah berelasi.
             string idTim;
             string idTurnamen;
             if (inputId("ID Tim: ", idTim) && inputId("ID Turnamen: ", idTurnamen)) {
@@ -306,7 +286,6 @@ int main() {
                 }
             }
         } else if (pilihan == 9) {
-            // Fitur 9 (d): hapus tim beserta semua relasinya.
             string idTim;
             if (inputId("ID Tim yang dihapus: ", idTim)) {
                 int jumlahRelasi = hapusTimBesertaRelasi(listTim, listRelasi, idTim);
@@ -318,7 +297,6 @@ int main() {
                 }
             }
         } else if (pilihan == 10) {
-            // Fitur 10 (e): hapus turnamen beserta semua relasinya.
             string idTurnamen;
             if (inputId("ID Turnamen yang dihapus: ", idTurnamen)) {
                 int jumlahRelasi = hapusTurnamenBesertaRelasi(listTurnamen, listRelasi, idTurnamen);
@@ -330,7 +308,6 @@ int main() {
                 }
             }
         } else if (pilihan == 11) {
-            // Fitur 11 (f): hapus satu relasi, data tim/turnamen tetap ada.
             string idTim;
             string idTurnamen;
             if (inputId("ID Tim: ", idTim) && inputId("ID Turnamen: ", idTurnamen)) {
@@ -343,19 +320,16 @@ int main() {
                 }
             }
         } else if (pilihan == 12) {
-            // Fitur 12 (l): tampilkan turnamen dari tim tertentu.
             string idTim;
             if (inputId("ID Tim: ", idTim)) {
                 showTurnamenDariTim(listRelasi, listTim, idTim);
             }
         } else if (pilihan == 13) {
-            // Fitur 13 (m): tampilkan tim dari turnamen tertentu.
             string idTurnamen;
             if (inputId("ID Turnamen: ", idTurnamen)) {
                 showTimDariTurnamen(listRelasi, listTurnamen, idTurnamen);
             }
         } else if (pilihan == 14) {
-            // Fitur 14 (p): hitung turnamen dari tim tertentu.
             string idTim;
             if (inputId("ID Tim: ", idTim)) {
                 int jumlah = hitungTurnamenDariTim(listRelasi, listTim, idTim);
@@ -367,7 +341,6 @@ int main() {
                 }
             }
         } else if (pilihan == 15) {
-            // Fitur 15 (q): hitung tim di turnamen tertentu.
             string idTurnamen;
             if (inputId("ID Turnamen: ", idTurnamen)) {
                 adrTurnamen p = findTurnamen(listTurnamen, idTurnamen);
@@ -381,24 +354,18 @@ int main() {
                 }
             }
         } else if (pilihan == 16) {
-            // Fitur 16 (r): hitung dan tampilkan turnamen tanpa tim.
             showTurnamenTanpaTim(listRelasi, listTurnamen);
         } else if (pilihan == 17) {
-            // Fitur 17 (n): semua tim beserta turnamen dan info relasinya.
             showSemuaTimDanTurnamen(listRelasi, listTim);
         } else if (pilihan == 18) {
-            // Fitur 18 (o): semua turnamen beserta tim dan info relasinya.
             showSemuaTurnamenDanTim(listRelasi, listTurnamen);
         } else if (pilihan == 19) {
-            // Fitur 19 (s): hitung dan tampilkan tim tanpa turnamen.
             showTimTanpaTurnamen(listRelasi, listTim);
         } else if (pilihan == 20) {
-            // Fitur 20 (t): edit relasi lewat dua submenu.
             int submenu = inputAngka("Pilih submenu (1 = ganti turnamen dari tim, 2 = ganti tim dari turnamen): ");
             if (cin.eof()) {
                 cout << "Input habis, operasi dibatalkan." << endl;
             } else if (submenu == 1) {
-                // Submenu 1: ganti turnamen pada relasi tim.
                 string idTim;
                 string idTurnamenLama;
                 string idTurnamenBaru;
@@ -409,7 +376,6 @@ int main() {
                                             idTim, idTurnamenLama, idTurnamenBaru);
                 }
             } else if (submenu == 2) {
-                // Submenu 2: ganti tim pada relasi turnamen.
                 string idTurnamen;
                 string idTimLama;
                 string idTimBaru;
