@@ -41,6 +41,106 @@ bool inputId(string label, string &id) {
     return true;
 }
 
+// Membaca tanggal, status, dan peringkat baru. Mengembalikan false jika input habis.
+bool inputInfoRelasiBaru(InfoRelasi &info) {
+    info.tanggalDaftar = inputTeks("Tanggal Daftar: ");
+    while (info.tanggalDaftar.empty() && !cin.eof()) {
+        cout << "Tanggal daftar tidak boleh kosong." << endl;
+        info.tanggalDaftar = inputTeks("Tanggal Daftar: ");
+    }
+    if (info.tanggalDaftar.empty()) {
+        return false;
+    }
+
+    int pilihanStatus;
+    while (true) {
+        cout << "1. Terdaftar  2. Lolos  3. Gugur" << endl;
+        pilihanStatus = inputAngka("Pilih status (1-3): ");
+        if (cin.eof()) {
+            return false;
+        }
+        if (pilihanStatus >= 1 && pilihanStatus <= 3) {
+            break;
+        }
+        cout << "Pilihan status harus 1, 2, atau 3." << endl;
+    }
+
+    if (pilihanStatus == 1) {
+        info.status = "Terdaftar";
+    } else if (pilihanStatus == 2) {
+        info.status = "Lolos";
+    } else {
+        info.status = "Gugur";
+    }
+
+    string teksPeringkat;
+    while (true) {
+        teksPeringkat = inputTeks("Peringkat (0 berarti belum ada): ");
+        if (teksPeringkat.empty() && cin.eof()) {
+            return false;
+        }
+        bool valid = !teksPeringkat.empty();
+        for (int i = 0; i < (int)teksPeringkat.size() && valid; i++) {
+            if (teksPeringkat[i] < '0' || teksPeringkat[i] > '9') {
+                valid = false;
+            }
+        }
+        if (valid && teksPeringkat.size() <= 9) {
+            info.peringkat = 0;
+            for (int i = 0; i < (int)teksPeringkat.size(); i++) {
+                info.peringkat = info.peringkat * 10 + (teksPeringkat[i] - '0');
+            }
+            break;
+        }
+        cout << "Peringkat harus bilangan bulat minimal 0." << endl;
+        if (cin.eof()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void tawarkanUbahInfo(ListRelasi &listRelasi, string idTim, string idTurnamen) {
+    bool jawabanValid = false;
+    bool ubah = false;
+    string jawaban = inputTeks("Ubah info pendaftaran juga? (y/n): ");
+
+    while (!jawabanValid && !cin.eof()) {
+        if (jawaban == "y" || jawaban == "Y") {
+            jawabanValid = true;
+            ubah = true;
+        } else if (jawaban == "n" || jawaban == "N") {
+            jawabanValid = true;
+            ubah = false;
+        } else {
+            cout << "Jawaban harus y atau n." << endl;
+            jawaban = inputTeks("Ubah info pendaftaran juga? (y/n): ");
+        }
+    }
+
+    if (!jawabanValid) {
+        cout << "Input habis, info pendaftaran tidak diubah." << endl;
+        return;
+    }
+
+    if (!ubah) {
+        cout << "Info pendaftaran tetap." << endl;
+        return;
+    }
+
+    InfoRelasi infoBaru;
+    if (!inputInfoRelasiBaru(infoBaru)) {
+        cout << "Input habis, info pendaftaran tidak diubah." << endl;
+        return;
+    }
+
+    if (ubahInfoRelasi(listRelasi, idTim, idTurnamen, infoBaru)) {
+        cout << "Info pendaftaran diperbarui." << endl;
+    } else {
+        cout << "Gagal: relasi tidak ditemukan." << endl;
+    }
+}
+
 void isiDataDummy(ListTim &listTim, ListTurnamen &listTurnamen, ListRelasi &listRelasi) {
     Tim t;
     t.idTim = "T01";
@@ -372,8 +472,10 @@ int main() {
                 if (inputId("ID Tim: ", idTim) &&
                     inputId("ID Turnamen Lama: ", idTurnamenLama) &&
                     inputId("ID Turnamen Baru: ", idTurnamenBaru)) {
-                    editRelasiGantiTurnamen(listRelasi, listTim, listTurnamen,
-                                            idTim, idTurnamenLama, idTurnamenBaru);
+                    if (editRelasiGantiTurnamen(listRelasi, listTim, listTurnamen,
+                                                idTim, idTurnamenLama, idTurnamenBaru)) {
+                        tawarkanUbahInfo(listRelasi, idTim, idTurnamenBaru);
+                    }
                 }
             } else if (submenu == 2) {
                 string idTurnamen;
@@ -382,8 +484,10 @@ int main() {
                 if (inputId("ID Turnamen: ", idTurnamen) &&
                     inputId("ID Tim Lama: ", idTimLama) &&
                     inputId("ID Tim Baru: ", idTimBaru)) {
-                    editRelasiGantiTim(listRelasi, listTim, listTurnamen,
-                                       idTurnamen, idTimLama, idTimBaru);
+                    if (editRelasiGantiTim(listRelasi, listTim, listTurnamen,
+                                           idTurnamen, idTimLama, idTimBaru)) {
+                        tawarkanUbahInfo(listRelasi, idTimBaru, idTurnamen);
+                    }
                 }
             } else {
                 cout << "Pilihan submenu tidak ada." << endl;

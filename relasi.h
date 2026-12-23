@@ -69,4 +69,6 @@ bool editRelasiGantiTurnamen(ListRelasi &L, ListTim listTim, ListTurnamen listTu
 bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurnamen,
                         string idTurnamen, string idTimLama, string idTimBaru);
 
+bool ubahInfoRelasi(ListRelasi &L, string idTim, string idTurnamen, InfoRelasi infoBaru);
+
 #endif

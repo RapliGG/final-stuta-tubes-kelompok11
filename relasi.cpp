@@ -511,3 +511,12 @@ bool editRelasiGantiTim(ListRelasi &L, ListTim listTim, ListTurnamen listTurname
          << pBaru->info.idTim << ")." << endl;
     return true;
 }
+
+bool ubahInfoRelasi(ListRelasi &L, string idTim, string idTurnamen, InfoRelasi infoBaru) {
+    adrRelasi P = findRelasi(L, idTim, idTurnamen);
+    if (P == NULL) {
+        return false;
+    }
+    P->info = infoBaru;
+    return true;
+}
